@@ -9,3 +9,9 @@ build
 __pycache__
 *.egg-info
 dataset
+*.zip
+machine_hall/
+vicon_room1/
+vicon_room2/
+calibration_datasets/
+eval_results/

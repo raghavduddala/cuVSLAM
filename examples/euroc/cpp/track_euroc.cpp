@@ -36,6 +36,7 @@
 
 #include "cuvslam/cuvslam2.h"
 #include "png.h"
+#include "trajectory_writer.h"
 #include "yaml-cpp/yaml.h"
 
 #ifdef USE_RERUN
@@ -451,10 +452,19 @@ void initializeImage(cuvslam::Image &image, const ImageBuffer &img_buffer, int64
 int main(int argc, char **argv) {
   try {
     if (argc < 2) {
-      std::cerr << "Usage: " << argv[0] << " <dataset_path>" << std::endl;
+      std::cerr << "Usage: " << argv[0] << " <dataset_path> [--save_trajectory <output.csv>]" << std::endl;
       return 1;
     }
     std::string dataset_path = argv[1];
+
+    // Parse optional --save_trajectory flag
+    std::unique_ptr<TrajectoryWriter> traj_writer;
+    for (int i = 2; i < argc; i++) {
+      if (std::string(argv[i]) == "--save_trajectory" && i + 1 < argc) {
+        traj_writer = std::make_unique<TrajectoryWriter>(argv[i + 1]);
+        i++;
+      }
+    }
     std::cout << "Dataset path: " << dataset_path << std::endl;
 
     // Get version
@@ -606,6 +616,11 @@ int main(int argc, char **argv) {
         const auto &pose = pose_estimate.world_from_rig.value().pose;
         const auto &t = pose.translation;
         const auto &q = pose.rotation;
+
+        // Save trajectory if writer is active
+        if (traj_writer) {
+          traj_writer->addPose(current_timestamp, t, q);
+        }
 
         cuvslam::Odometry::State state;
         odom.GetState(state);

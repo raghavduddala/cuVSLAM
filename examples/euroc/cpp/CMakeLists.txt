@@ -26,7 +26,7 @@ endif()
 
 setup_app(MODULE_NAME ${MODULE_NAME}
           LIBRARIES ${LIBS}
-          SOURCES track_euroc.cpp)
+          SOURCES track_euroc.cpp trajectory_writer.cpp)
 
 if(USE_RERUN)
     # Symlink the Rerun blueprint file to the output directory
